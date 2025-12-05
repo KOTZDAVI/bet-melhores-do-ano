@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Votação - Melhores do Ano</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+</head>
+
+<body>
+    <div id="header-container"></div>
+
+    <main>
+        <div style="margin-bottom: 2rem;">
+            <a href="/" style="color: var(--text-muted); font-size: 0.9rem;">Home</a>
+            <span style="color: var(--text-muted); margin: 0 0.5rem;">/</span>
+            <span id="breadcrumb-title" style="color: white;">...</span>
+        </div>
+
+        <div class="page-title" id="category-title">Carregando...</div>
+        <div class="page-subtitle">Distribua seus pontos entre seus favoritos. Você pode votar em mais de uma opção.
+        </div>
+
+        <div id="candidates-grid" class="grid"></div>
+    </main>
+
+    <div class="sticky-footer">
+        <div style="display: flex; gap: 2rem;">
+            <div>
+                <div
+                    style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: bold;">
+                    Pontos Disponíveis</div>
+                <div id="user-points" style="font-size: 1.5rem; font-weight: 900;">0</div>
+            </div>
+            <div>
+                <div
+                    style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: bold;">
+                    Total Apostado</div>
+                <div id="total-allocated" style="font-size: 1.5rem; font-weight: 900;">0</div>
+            </div>
+        </div>
+        <button id="confirm-btn" class="btn btn-primary" style="height: 3.5rem; padding: 0 2rem; font-size: 1.1rem;"
+            disabled>
+            Fazer Login para Votar
+        </button>
+    </div>
+
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script>
+        const socket = io('http://localhost:3001');
+        const urlParams = new URLSearchParams(window.location.search);
+        const categoryId = urlParams.get('id');
+
+        let currentCategory = null;
+        let votes = {};
+        let user = auth.getUser();
+
+        async function init() {
+            if (!categoryId) {
+                window.location.href = '/';
+                return;
+            }
+
+            // Initial Load
+            const categories = await api.getCategories();
+            updateCategoryData(categories);
+
+            // Realtime Updates
+            socket.on('categories_updated', (updatedCategories) => {
+                updateCategoryData(updatedCategories);
+            });
+
+            updateFooter();
+        }
+
+        function updateCategoryData(categories) {
+            currentCategory = categories.find(c => c.id === categoryId);
+            if (!currentCategory) {
+                document.querySelector('main').innerHTML = '<h1>Categoria não encontrada</h1>';
+                return;
+            }
+            renderVotingPage();
+        }
+
+        function renderVotingPage() {
+            document.getElementById('category-title').textContent = currentCategory.title;
+            document.getElementById('breadcrumb-title').textContent = currentCategory.title;
+
+            const grid = document.getElementById('candidates-grid');
+            // Preserve input values if re-rendering
+
+            grid.innerHTML = currentCategory.candidates.map(cand => {
+                const currentVote = votes[cand.id] || 0;
+                const odds = cand.odds || 1.0;
+                const returnVal = Math.floor(currentVote * odds);
+
+                return `
+                <div class="card candidate-card">
+                    <div class="card-img" style="background-image: url('${cand.image}')"></div>
+                    <div class="odds-display">
+                        <span class="odds-value">${odds.toFixed(2)}x</span>
+                        <span class="odds-label">ODDS</span>
+                    </div>
+                    <div class="card-body">
+                        <h3 class="card-title">${cand.name}</h3>
+                        
+                        ${user ? `
+                            <div class="vote-controls">
+                                <button class="vote-btn" onclick="changeVote('${cand.id}', -10)">-</button>
+                                <input type="text" class="vote-input" value="${currentVote}" readonly>
+                                <button class="vote-btn" onclick="changeVote('${cand.id}', 10)">+</button>
+                            </div>
+                            <div style="margin-top: 1rem; padding: 0.75rem; background: rgba(255,255,255,0.05); border-radius: 0.5rem; display: flex; justify-content: space-between; align-items: center; border: 1px solid ${currentVote > 0 ? 'rgba(0,255,157,0.3)' : 'transparent'};">
+                                <span style="font-size: 0.8rem; color: var(--text-muted);">Retorno Estimado</span>
+                                <span style="font-weight: bold; color: ${currentVote > 0 ? 'var(--success)' : 'var(--text-muted)'}; font-family: monospace;">${returnVal} PTS</span>
+                            </div>
+                        ` : `
+                            <div style="margin-top: 1rem; padding: 1rem; background: rgba(255,255,255,0.05); border-radius: 0.5rem; text-align: center; color: var(--text-muted); font-size: 0.9rem;">
+                                Faça login para votar
+                            </div>
+                        `}
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        window.changeVote = function (candidateId, delta) {
+            if (!user) return;
+
+            const current = votes[candidateId] || 0;
+            const newValue = Math.max(0, current + delta);
+
+            // Check balance
+            const allocated = Object.values(votes).reduce((a, b) => a + b, 0);
+            if (allocated - current + newValue > user.points) return;
+
+            votes[candidateId] = newValue;
+            renderVotingPage(); // Re-render to update inputs and estimated returns
+            updateFooter();
+        };
+
+        function updateFooter() {
+            const btn = document.getElementById('confirm-btn');
+            const pointsDisplay = document.getElementById('user-points');
+            const allocatedDisplay = document.getElementById('total-allocated');
+
+            if (user) {
+                pointsDisplay.textContent = user.points;
+                const allocated = Object.values(votes).reduce((a, b) => a + b, 0);
+                allocatedDisplay.textContent = allocated;
+
+                btn.textContent = 'Confirmar Apostas';
+                btn.disabled = allocated === 0;
+                btn.onclick = submitVotes;
+            } else {
+                btn.textContent = 'Fazer Login para Votar';
+                btn.disabled = false;
+                btn.onclick = () => window.location.href = '/login.html';
+            }
+        }
+
+        async function submitVotes() {
+            const btn = document.getElementById('confirm-btn');
+            btn.textContent = 'Processando...';
+            btn.disabled = true;
+
+            try {
+                for (const [candidateId, points] of Object.entries(votes)) {
+                    if (points > 0) {
+                        const result = await api.vote({
+                            userId: user.id,
+                            categoryId: categoryId,
+                            candidateId,
+                            points
+                        });
+                        // Update local user points
+                        user.points = result.newBalance;
+                        auth.setUser(user);
+                    }
+                }
+                alert('Apostas realizadas com sucesso!');
+                votes = {};
+                renderVotingPage();
+                updateFooter();
+            } catch (err) {
+                alert('Erro ao processar: ' + err.message);
+                btn.disabled = false;
+                btn.textContent = 'Confirmar Apostas';
+            }
+        }
+
+        init();
+    </script>
+</body>
+
+</html>

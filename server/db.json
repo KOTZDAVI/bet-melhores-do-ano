@@ -1,0 +1,70 @@
+{
+  "users": [
+    {
+      "id": "1",
+      "name": "Admin Raccoons",
+      "email": "Raccoons",
+      "password": "rtop1",
+      "role": "admin",
+      "points": 10000,
+      "avatar": "https://lh3.googleusercontent.com/aida-public/AB6AXuDWQUwfnMzjAhvgtEG4ebqMst6BindlqS5vouLne8fpwuT8IMK77rQ1RKuxNHNVjl8FYTvnYNrH150DYZ--A6am-FyUHwsdepE6i8pYVxCSGqQFv0o9KJmBDi4_JhgdNXqZqYhDXCAT-V1znKDdAeC9-_DUKMKZnoFyZKXkkhI__g8ajfd3YpAiEUljvdPMpU_jFYAsULhfc7gOIBohwwCab5ntQls1DZ7WuTauOVqW0I05tlBDAjdbVHspge3j8_VKwubwt7eEM1E"
+    }
+  ],
+  "categories": [
+    {
+      "id": "melhor-ator",
+      "title": "Melhor Ator",
+      "status": "OPEN",
+      "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuAfSS6G9R0im0YUtf1hQiVl2j985q2PXJl-zxHlBgIyyGQX4YA33NJY0sKjCZsdtM1hTm86ypUA-H_6A92Fz1u7IR2xoGNIIN6vOZ_Q5gm80he7ZX0q0vQzN69ErcXKCf8pix6n6ugL7_2-276kIkt-CjCUjMZvGnz2r80Oy7e5AzVCf8fiYCS4jBIMGPI_OSxLBx9sauOVoZFe3yNr8qOTWCklx2YDOlGfnV496VB5SN76dpvmF2mqAIqPYkVtybc9fSYSr3XP49U",
+      "candidates": [
+        {
+          "id": "lazaro",
+          "name": "Lázaro Ramos",
+          "image": "https://picsum.photos/200/200?random=1",
+          "pool": 4500
+        },
+        {
+          "id": "selton",
+          "name": "Selton Mello",
+          "image": "https://picsum.photos/200/200?random=2",
+          "pool": 3500
+        },
+        {
+          "id": "wagner",
+          "name": "Wagner Moura",
+          "image": "https://picsum.photos/200/200?random=3",
+          "pool": 2000
+        }
+      ],
+      "totalPool": 10000
+    },
+    {
+      "id": "musica-do-ano",
+      "title": "Música do Ano",
+      "status": "OPEN",
+      "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuCsMCZBiVooE1_TS3I3wWQitDT9RHksMegr1OCyhbMD8TFeYQoTX2xFoIyFkW5UEOOf_e4aWiwLVhbciVNbio3DguUa5DDXJ5GaRMRDT-nWNeu5_gyaOR8pKuYuFDE-IxPv8GcvGlwEtIS-6smyQDskJOu1PafwS_JE_S6vUmwSYUAERa0V7S6XeryPNpbMWMXpAWPqInquDKH-uqu_CifBUORLntC2ORUmOMJUJ5eyuYsYse-9p6opCuQo9wqswgtySh4Stb_NLy8",
+      "candidates": [
+        {
+          "id": "escrito",
+          "name": "'Escrito nas Estrelas' - Lauana Prado",
+          "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuBfVnMlZdikeBvjS8GP_eunJvFK6qqxWyJ5LT0SHOQhLppsUUkGQ9UwjwZ9dI-IFq9kSo5kXkmhdf4q_RQHvawwLFkYE7vpWkPHDoNPIr39X_xinJcINHDRTYiKuXfst_fIpE6XQ2Wo4qNYt7bfE-G4c1UsE4ezSFkuttSD40KtqHkMjnBBGK7Zt-WZcUJI8irri9UQegZQ2zz1DuydgVregucN13LJ2ng2qCyJ2KuY4fjzP43O5RSH_NQNqCqqA8_4h5cWSFjTo",
+          "pool": 2500
+        },
+        {
+          "id": "nosso-quadro",
+          "name": "'Nosso Quadro' - Ana Castela",
+          "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuCoAbXwoOImmXAOtiyHKq0MXChZ_GvrLVA2EIYh8biPzYdqiI7Xj9coAc2X5lsaex_KyoAtYz6FwI2fTXvpEWxW3NUAtdrxm4m07Nku3zxvqH6NK9aIR0SXRrzsROT6sq_ol-pPITvLCZjJSlQZ6Uh0jc6Wn2SZHlz6oIsbG9DiCDsfWgqbboqCzpIRSeqwwvGeHBooG1yP8Qf5rUtF3QF3tOpjUfUS2NJHSnFkH1tZ6wkh-zZPTiwdT89H37QHXGE5AtODcnl145c",
+          "pool": 1800
+        },
+        {
+          "id": "chico",
+          "name": "'Chico' - Luísa Sonza",
+          "image": "https://lh3.googleusercontent.com/aida-public/AB6AXuB6E8Q6qedonmbX4AOVGobRttYGRaImqVYfRgy_PX4yMSznfmrjPustaSMwLltR16EYDmnwr-m1wkNIEwmG_N2iVchJod0u8JEENqefDCzuTssp-FfoupNxy6OXGKfcll1Ob4J3Nj_pQYwazk0h-mls2WmFWzPbf7O1o7i7XcMzDT8qp4gmFgxj81C8JhP2EOxTIT7DWsIbSJzqr8YVrUfuoYycLRVCBqefoH9LK8G5HxXoafTDH61knYaxDVsjPkODaCQlHAdpcd0",
+          "pool": 4000
+        }
+      ],
+      "totalPool": 8300
+    }
+  ],
+  "votes": []
+}

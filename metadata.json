@@ -1,0 +1,5 @@
+{
+  "name": "Melhores do Ano",
+  "description": "A voting platform for the Best of the Year awards, featuring categories, live results, and point-based voting.",
+  "requestFramePermissions": []
+}

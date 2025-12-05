@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Melhores do Ano</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div id="header-container"></div>
+
+    <main>
+        <div class="page-title">Dashboard em Tempo Real</div>
+        <div class="page-subtitle">Acompanhe a distribuição de votos ao vivo.</div>
+
+        <div id="dashboard-grid" class="grid"></div>
+    </main>
+
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script>
+        const socket = io('http://localhost:3001');
+        let charts = {};
+
+        async function init() {
+            const categories = await api.getCategories();
+            renderDashboard(categories);
+
+            socket.on('categories_updated', (updated) => {
+                updateCharts(updated);
+            });
+        }
+
+        function renderDashboard(categories) {
+            const grid = document.getElementById('dashboard-grid');
+            grid.innerHTML = '';
+
+            categories.forEach(cat => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="card-body">
+                        <h3 class="card-title" style="margin-bottom: 1rem;">${cat.title}</h3>
+                        <div style="position: relative; height: 250px; width: 100%;">
+                            <canvas id="chart-${cat.id}"></canvas>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+
+                const ctx = document.getElementById(`chart-${cat.id}`).getContext('2d');
+                charts[cat.id] = new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: cat.candidates.map(c => c.name),
+                        datasets: [{
+                            data: cat.candidates.map(c => c.pool || 0),
+                            backgroundColor: [
+                                '#7f13ec', '#00ff9d', '#ef4444', '#f59e0b', '#3b82f6'
+                            ],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { color: '#ad92c9' }
+                            }
+                        }
+                    }
+                });
+            });
+        }
+
+        function updateCharts(categories) {
+            categories.forEach(cat => {
+                const chart = charts[cat.id];
+                if (chart) {
+                    chart.data.datasets[0].data = cat.candidates.map(c => c.pool || 0);
+                    chart.update();
+                }
+            });
+        }
+
+        init();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Melhores do Ano</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+</head>
+
+<body>
+    <div id="header-container"></div>
+
+    <main>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <div>
+                <div class="page-title">Painel Administrativo</div>
+                <div class="page-subtitle">Gerencie categorias e candidatos.</div>
+            </div>
+            <button onclick="openModal()" class="btn btn-primary">Nova Categoria</button>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Status</th>
+                        <th>Candidatos</th>
+                        <th>Total Apostado</th>
+                        <th style="text-align: right;">Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="admin-table-body">
+                    <!-- Rows loaded via JS -->
+                </tbody>
+            </table>
+        </div>
+    </main>
+
+    <!-- Modal -->
+    <div id="category-modal" class="modal">
+        <div class="modal-content">
+            <h2 style="margin-bottom: 1.5rem;" id="modal-title">Nova Categoria</h2>
+            <form id="category-form">
+                <input type="hidden" id="cat-id">
+
+                <div class="form-group">
+                    <label class="form-label">Título</label>
+                    <input type="text" id="cat-title" class="form-input" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Status</label>
+                    <select id="cat-status" class="form-input">
+                        <option value="OPEN">Aberta</option>
+                        <option value="CLOSED">Encerrada</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">URL da Imagem</label>
+                    <input type="url" id="cat-image" class="form-input" required>
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 2rem;">
+                    <button type="button" onclick="closeModal()" class="btn btn-outline">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script>
+        // Strict Admin Check
+        const currentUser = auth.getUser();
+        if (!currentUser || currentUser.role !== 'admin') {
+            window.location.href = '/index.html';
+        }
+
+        const socket = io('http://localhost:3001');
+        let categories = [];
+
+        async function init() {
+            categories = await api.getCategories();
+            renderTable();
+
+            socket.on('categories_updated', (updated) => {
+                categories = updated;
+                renderTable();
+            });
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('admin-table-body');
+            tbody.innerHTML = categories.map(cat => `
+                <tr>
+                    <td style="font-weight: bold;">${cat.title}</td>
+                    <td>
+                        <span class="status-badge ${cat.status === 'OPEN' ? 'status-open' : 'status-closed'}">
+                            ${cat.status}
+                        </span>
+                    </td>
+                    <td>${cat.candidates.length}</td>
+                    <td>${cat.totalPool || 0}</td>
+                    <td style="text-align: right;">
+                        <button onclick="editCategory('${cat.id}')" class="btn" style="color: var(--primary); padding: 0.25rem;">Editar</button>
+                        <button onclick="deleteCategory('${cat.id}')" class="btn" style="color: var(--danger); padding: 0.25rem;">Excluir</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Modal Logic
+        const modal = document.getElementById('category-modal');
+        const form = document.getElementById('category-form');
+
+        window.openModal = function () {
+            document.getElementById('modal-title').textContent = 'Nova Categoria';
+            document.getElementById('cat-id').value = '';
+            form.reset();
+            modal.classList.add('active');
+        };
+
+        window.closeModal = function () {
+            modal.classList.remove('active');
+        };
+
+        window.editCategory = function (id) {
+            const cat = categories.find(c => c.id === id);
+            if (!cat) return;
+
+            document.getElementById('modal-title').textContent = 'Editar Categoria';
+            document.getElementById('cat-id').value = cat.id;
+            document.getElementById('cat-title').value = cat.title;
+            document.getElementById('cat-status').value = cat.status;
+            document.getElementById('cat-image').value = cat.image;
+
+            modal.classList.add('active');
+        };
+
+        window.deleteCategory = async function (id) {
+            if (confirm('Tem certeza?')) {
+                await api.deleteCategory(id);
+            }
+        };
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('cat-id').value;
+            const data = {
+                title: document.getElementById('cat-title').value,
+                status: document.getElementById('cat-status').value,
+                image: document.getElementById('cat-image').value,
+                // Preserve candidates if editing, empty if new (simplified)
+                candidates: id ? undefined : []
+            };
+
+            if (id) {
+                await api.updateCategory(id, data);
+            } else {
+                data.id = data.title.toLowerCase().replace(/\s+/g, '-');
+                await api.createCategory(data);
+            }
+            closeModal();
+        });
+
+        init();
+    </script>
+</body>
+
+</html>

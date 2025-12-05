@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Melhores do Ano - Categorias</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+</head>
+
+<body>
+    <script src="assets/js/api.js"></script>
+    <script>
+        // Force Login on Entry
+        if (!auth.isAuthenticated()) {
+            window.location.href = '/login.html';
+        }
+    </script>
+    <div id="header-container"></div>
+
+    <main>
+        <div class="page-title">Categorias em Destaque</div>
+        <div class="page-subtitle">Escolha uma categoria e vote nos seus favoritos.</div>
+
+        <div id="categories-grid" class="grid">
+            <!-- Categories will be loaded here -->
+            <div style="color: var(--text-muted);">Carregando categorias...</div>
+        </div>
+    </main>
+
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/app.js"></script>
+    <script>
+        const socket = io('http://localhost:3001');
+
+        async function loadCategories() {
+            try {
+                const categories = await api.getCategories();
+                renderCategories(categories);
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function renderCategories(categories) {
+            const grid = document.getElementById('categories-grid');
+            grid.innerHTML = categories.map(cat => `
+                <div class="card">
+                    <div class="card-img" style="background-image: url('${cat.image}')"></div>
+                    <div class="card-body">
+                        <span class="status-badge ${cat.status === 'OPEN' ? 'status-open' : 'status-closed'}">
+                            ${cat.status === 'OPEN' ? 'Votação Aberta' : 'Encerrada'}
+                        </span>
+                        <h3 class="card-title">${cat.title}</h3>
+                        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">
+                            ${cat.candidates.length} Candidatos • ${cat.totalPool || 0} Pontos em jogo
+                        </p>
+                        <a href="/voting.html?id=${cat.id}" class="btn btn-primary" style="width: 100%">
+                            Votar Agora
+                        </a>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        loadCategories();
+
+        socket.on('categories_updated', (updatedCategories) => {
+            renderCategories(updatedCategories);
+        });
+    </script>
+</body>
+
+</html>
